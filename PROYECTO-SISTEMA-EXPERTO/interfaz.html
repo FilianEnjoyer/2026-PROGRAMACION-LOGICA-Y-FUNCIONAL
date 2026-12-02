@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Orientación para su mascota · Sistema experto</title>
+<style>
+  :root {
+    --fondo: #f1f5f4;
+    --tarjeta: #ffffff;
+    --texto: #1c2b2a;
+    --texto-suave: #5a6b69;
+    --borde: #d8e2e0;
+    --principal: #0f766e;
+    --principal-oscuro: #0b5e58;
+    --sobre-principal: #ffffff;
+    --aviso-fondo: #fff7e0;
+    --aviso-borde: #f0d58a;
+    --alta: #b91c1c;
+    --media: #b45309;
+    --baja: #15803d;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --fondo: #0f1918;
+      --tarjeta: #172524;
+      --texto: #e6f0ee;
+      --texto-suave: #9db3b0;
+      --borde: #2b3f3d;
+      --principal: #2dd4bf;
+      --principal-oscuro: #5eead4;
+      --sobre-principal: #07211f;
+      --aviso-fondo: #2b2410;
+      --aviso-borde: #5c4a14;
+      --alta: #f87171;
+      --media: #fbbf24;
+      --baja: #4ade80;
+    }
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body {
+    margin: 0;
+    background: var(--fondo);
+    color: var(--texto);
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+    line-height: 1.5;
+  }
+  main { max-width: 640px; margin: 0 auto; padding: 24px 16px 48px; }
+  header { margin-bottom: 20px; }
+  h1 { font-size: 1.5rem; margin: 0 0 4px; }
+  .subtitulo { margin: 0; color: var(--texto-suave); font-size: 0.95rem; }
+  .tarjeta {
+    background: var(--tarjeta);
+    border: 1px solid var(--borde);
+    border-radius: 16px;
+    padding: 24px;
+  }
+  h2 { font-size: 1.2rem; margin: 0 0 12px; outline: none; }
+  p { margin: 0 0 12px; }
+  .botones { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 20px; }
+  button {
+    font: inherit;
+    font-weight: 600;
+    min-height: 54px;
+    border-radius: 12px;
+    border: 2px solid var(--principal);
+    background: transparent;
+    color: var(--principal-oscuro);
+    cursor: pointer;
+    padding: 0 16px;
+  }
+  button:hover:not(:disabled) { background: var(--principal); color: var(--sobre-principal); }
+  button:focus-visible { outline: 3px solid var(--principal); outline-offset: 2px; }
+  button:disabled { opacity: 0.5; cursor: wait; }
+  button.principal { background: var(--principal); color: var(--sobre-principal); }
+  button.principal:hover:not(:disabled) { background: var(--principal-oscuro); }
+  button.enlace {
+    border: none;
+    min-height: 44px;
+    margin-top: 12px;
+    color: var(--texto-suave);
+    font-weight: 500;
+    text-decoration: underline;
+  }
+  button.enlace:hover:not(:disabled) { background: transparent; color: var(--texto); }
+  .numero { color: var(--texto-suave); font-size: 0.9rem; margin-bottom: 8px; }
+  .pregunta { font-size: 1.35rem; font-weight: 600; margin: 0; }
+  .aviso {
+    background: var(--aviso-fondo);
+    border: 1px solid var(--aviso-borde);
+    border-radius: 12px;
+    padding: 12px 14px;
+    font-size: 0.9rem;
+    margin-top: 20px;
+  }
+  .resultado { margin-bottom: 16px; }
+  .resultado h3 { font-size: 1.1rem; margin: 0 0 8px; }
+  .etiqueta {
+    display: inline-block;
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 0.03em;
+    border: 2px solid currentColor;
+    border-radius: 999px;
+    padding: 2px 10px;
+    margin-bottom: 10px;
+  }
+  .etiqueta.alta { color: var(--alta); }
+  .etiqueta.media { color: var(--media); }
+  .etiqueta.baja { color: var(--baja); }
+  .detalle { color: var(--texto-suave); font-size: 0.9rem; margin: 6px 0 0; }
+  .detalle strong { color: var(--texto); }
+  .recomendacion { font-weight: 600; margin-top: 10px; }
+  .vacio { text-align: left; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>Orientación para su mascota</h1>
+    <p class="subtitulo">Sistema experto de diagnóstico preliminar para perros y gatos</p>
+  </header>
+
+  <section id="pantalla-inicio" class="tarjeta">
+    <h2 tabindex="-1">¿Qué tipo de mascota tiene?</h2>
+    <p>Le haremos algunas preguntas sobre lo que usted puede observar y le diremos qué enfermedades son posibles y qué tan urgente es.</p>
+    <div class="botones">
+      <button type="button" id="boton-perro" class="principal">Perro</button>
+      <button type="button" id="boton-gato" class="principal">Gato</button>
+    </div>
+    <div class="aviso">Este resultado es orientativo y no sustituye la evaluación de un veterinario.</div>
+  </section>
+
+  <section id="pantalla-pregunta" class="tarjeta" hidden>
+    <div class="numero" id="numero-pregunta" aria-live="polite"></div>
+    <h2 class="pregunta" id="texto-pregunta" tabindex="-1"></h2>
+    <div class="botones">
+      <button type="button" id="boton-si" class="principal">Sí</button>
+      <button type="button" id="boton-no">No</button>
+    </div>
+    <button type="button" id="boton-volver" class="enlace">Volver a la pregunta anterior</button>
+  </section>
+
+  <section id="pantalla-resultado" hidden>
+    <h2 tabindex="-1" id="titulo-resultado">Resultado</h2>
+    <div id="lista-resultados"></div>
+    <div class="aviso">Este resultado es orientativo y no sustituye la evaluación de un veterinario.</div>
+    <div class="botones">
+      <button type="button" id="boton-nueva" class="principal">Nueva consulta</button>
+    </div>
+  </section>
+
+  <section id="pantalla-error" class="tarjeta" hidden>
+    <h2 tabindex="-1">No se pudo conectar</h2>
+    <p>No hubo respuesta del servidor. Revise que el servidor siga en ejecución e intente de nuevo.</p>
+    <div class="botones">
+      <button type="button" id="boton-reintentar" class="principal">Reintentar</button>
+      <button type="button" id="boton-reiniciar">Empezar de nuevo</button>
+    </div>
+  </section>
+</main>
+
+<script>
+// datos de la consulta actual
+const estado = { especie: null, respuestas: [], preguntaActual: null, enviando: false };
+
+const pantallas = {
+  inicio: document.getElementById('pantalla-inicio'),
+  pregunta: document.getElementById('pantalla-pregunta'),
+  resultado: document.getElementById('pantalla-resultado'),
+  error: document.getElementById('pantalla-error'),
+};
+
+function mostrarPantalla(nombre) {
+  for (const clave of Object.keys(pantallas)) {
+    pantallas[clave].hidden = clave !== nombre;
+  }
+  const titulo = pantallas[nombre].querySelector('h2');
+  if (titulo) titulo.focus();
+}
+
+function activarBotones(activos) {
+  for (const boton of document.querySelectorAll('button')) {
+    boton.disabled = !activos;
+  }
+}
+
+// manda las respuestas al servidor y muestra la siguiente pregunta o el resultado
+async function pedirSiguiente() {
+  estado.enviando = true;
+  activarBotones(false);
+  try {
+    const respuestaHttp = await fetch('/api/consulta', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ especie: estado.especie, respuestas: estado.respuestas }),
+    });
+    if (!respuestaHttp.ok) throw new Error('Error del servidor');
+    const datos = await respuestaHttp.json();
+    activarBotones(true);
+    estado.enviando = false;
+    if (datos.tipo === 'pregunta') {
+      mostrarPregunta(datos);
+    } else {
+      mostrarResultado(datos);
+    }
+  } catch (error) {
+    activarBotones(true);
+    estado.enviando = false;
+    mostrarPantalla('error');
+  }
+}
+
+function mostrarPregunta(datos) {
+  estado.preguntaActual = datos;
+  document.getElementById('numero-pregunta').textContent = 'Pregunta ' + datos.numero;
+  document.getElementById('texto-pregunta').textContent = datos.texto;
+  mostrarPantalla('pregunta');
+}
+
+function crearTexto(etiqueta, clase, texto) {
+  const elemento = document.createElement(etiqueta);
+  if (clase) elemento.className = clase;
+  elemento.textContent = texto;
+  return elemento;
+}
+
+function crearDetalle(titulo, texto) {
+  const parrafo = document.createElement('p');
+  parrafo.className = 'detalle';
+  parrafo.appendChild(crearTexto('strong', '', titulo + ' '));
+  parrafo.appendChild(document.createTextNode(texto));
+  return parrafo;
+}
+
+function crearTarjetaEnfermedad(enfermedad, posicion) {
+  const tarjeta = document.createElement('article');
+  tarjeta.className = 'tarjeta resultado';
+  tarjeta.appendChild(crearTexto('span', 'etiqueta ' + enfermedad.urgencia, 'URGENCIA ' + enfermedad.urgencia.toUpperCase()));
+  tarjeta.appendChild(crearTexto('h3', '', posicion + '. ' + enfermedad.nombre));
+  tarjeta.appendChild(crearDetalle('Síntomas de la enfermedad:', enfermedad.sintomas.join(', ')));
+  if (enfermedad.fuente) {
+    tarjeta.appendChild(crearDetalle('Regla aplicada:', enfermedad.regla + '  ·  Fuente: ' + enfermedad.fuente + ' (' + enfermedad.codigo_hecho + ')'));
+  }
+  if (enfermedad.recomendar_veterinario) {
+    tarjeta.appendChild(crearTexto('p', 'recomendacion', 'Se recomienda acudir con un veterinario.'));
+  }
+  return tarjeta;
+}
+
+function mostrarResultado(datos) {
+  const lista = document.getElementById('lista-resultados');
+  lista.replaceChildren();
+  if (datos.enfermedades.length === 0) {
+    const vacio = document.createElement('div');
+    vacio.className = 'tarjeta resultado vacio';
+    vacio.appendChild(crearTexto('p', '', 'Con estos datos no se identificó ninguna de las enfermedades del sistema.'));
+    vacio.appendChild(crearTexto('p', '', 'Esto no descarta un problema: si algo le preocupa, consulte a un veterinario.'));
+    lista.appendChild(vacio);
+  }
+  datos.enfermedades.forEach((enfermedad, indice) => {
+    lista.appendChild(crearTarjetaEnfermedad(enfermedad, indice + 1));
+  });
+  lista.appendChild(crearTexto('p', 'detalle', 'Preguntas respondidas: ' + datos.preguntas_respondidas));
+  mostrarPantalla('resultado');
+}
+
+function elegirEspecie(especie) {
+  estado.especie = especie;
+  estado.respuestas = [];
+  pedirSiguiente();
+}
+
+function responder(valor) {
+  if (estado.enviando || !estado.preguntaActual) return;
+  estado.respuestas.push({ predicado: estado.preguntaActual.predicado, valor: valor });
+  pedirSiguiente();
+}
+
+// quita la ultima respuesta y repite la consulta, el motor vuelve a la pregunta anterior
+function volver() {
+  if (estado.enviando) return;
+  if (estado.respuestas.length === 0) {
+    reiniciar();
+    return;
+  }
+  estado.respuestas.pop();
+  pedirSiguiente();
+}
+
+function reiniciar() {
+  estado.especie = null;
+  estado.respuestas = [];
+  estado.preguntaActual = null;
+  mostrarPantalla('inicio');
+}
+
+document.getElementById('boton-perro').addEventListener('click', () => elegirEspecie('perro'));
+document.getElementById('boton-gato').addEventListener('click', () => elegirEspecie('gato'));
+document.getElementById('boton-si').addEventListener('click', () => responder(true));
+document.getElementById('boton-no').addEventListener('click', () => responder(false));
+document.getElementById('boton-volver').addEventListener('click', volver);
+document.getElementById('boton-nueva').addEventListener('click', reiniciar);
+document.getElementById('boton-reintentar').addEventListener('click', pedirSiguiente);
+document.getElementById('boton-reiniciar').addEventListener('click', reiniciar);
+
+// atajos de teclado: S para si y N para no mientras se muestra una pregunta
+document.addEventListener('keydown', (evento) => {
+  if (pantallas.pregunta.hidden || evento.ctrlKey || evento.metaKey || evento.altKey) return;
+  const tecla = evento.key.toLowerCase();
+  if (tecla === 's') responder(true);
+  if (tecla === 'n') responder(false);
+});
+</script>
+</body>
+</html>
